@@ -37,5 +37,14 @@ window.copia={
     write(x.datos)}
 };
 navigator.storage?.persist?.().catch(()=>{});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(console.error);
+// Al llegar una versión nueva, recarga sola, pero nunca con el formulario abierto.
+if('serviceWorker'in navigator){
+  const sw=navigator.serviceWorker,had=!!sw.controller;let done=false;
+  sw.addEventListener('controllerchange',()=>{
+    if(!had||done)return;done=true;
+    const d=document.getElementById('dlg');
+    d?.open?d.addEventListener('close',()=>setTimeout(()=>location.reload(),1000),{once:true}):location.reload();
+  });
+  sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(console.error);
+}
 }
